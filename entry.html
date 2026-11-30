@@ -210,6 +210,8 @@ button.link{background:none;border:0;padding:0;color:var(--acc);text-decoration:
 .lv em{font-style:normal;font-size:13px;color:var(--mut);font-weight:400}
 .lvDel{flex:0 0 auto;background:transparent!important;border:1px solid var(--line);color:var(--warn)!important;font-size:18px;padding:0 14px}
 .lvDel:hover{border-color:var(--warn)}
+@media(max-width:560px){.lvSh .tx{display:none}}
+.lvSh{flex:0 0 auto;background:transparent!important;border:1px solid var(--line);color:var(--acc)!important;font-size:15px;padding:0 12px;white-space:nowrap}
 .bd{font-style:normal;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;margin-right:4px;border:1px solid currentColor}
 .bd.on{color:#1a8a4a}.bd.idle{color:var(--warn)}.bd.done{color:var(--acc)}.bd.new{color:var(--mut)}
 :root[data-mode=dark] .bd.on{color:#5fd38f}
@@ -280,7 +282,7 @@ button.link{background:none;border:0;padding:0;color:var(--acc);text-decoration:
 <p id="st" class="hint" role="status"></p>
 <section id="saved" hidden><h2 class="h2">รายชื่อที่บันทึกไว้ในเครื่องนี้</h2><div id="savedList"></div><p class="hint">เก็บชื่อและเลขบัตรไว้ในเบราว์เซอร์ของเครื่องนี้เท่านั้น ลบได้ทุกเมื่อ ไม่ควรบันทึกในเครื่องที่ใช้ร่วมกับคนอื่น</p></section>
 <section id="resume" class="card" hidden></section>
-<section id="live" class="card" hidden><div class="top"><b>โรงเรียนที่กำลังตรวจอยู่</b><span><small id="lvAt" class="hint"></small> <button type="button" class="link" id="lvR">รีเฟรช</button></span></div>
+<section id="live" class="card" hidden><div class="top"><b>โรงเรียนที่กำลังตรวจอยู่</b><span><small id="lvAt" class="hint"></small> <button type="button" class="link" id="lvR">รีเฟรช</button> · <button type="button" class="link" id="appLink">📤 ส่งลิงก์แอป</button></span></div>
 <p class="hint">กดชื่อโรงเรียนเพื่อช่วยกรอกผล ไม่ต้องใส่รหัส</p><div id="lvList"></div></section>
 <details id="apiset" class="rv"><summary>ตั้งค่าการเชื่อมต่อ (ผู้ดูแล)</summary><label>ลิงก์ Apps Script (Web app URL)<input type="text" id="api" placeholder="https://script.google.com/macros/s/.../exec"></label><p class="hint">ตั้งไว้ในแอปแล้ว เว้นว่างได้</p></details>
 <section id="cfg" hidden>
@@ -300,17 +302,13 @@ button.link{background:none;border:0;padding:0;color:var(--acc);text-decoration:
 </section>
 <section id="entry" hidden>
 <div id="sync" class="syncbar" hidden></div>
-<div class="bar"><button id="back" class="alt" type="button">← กลับ</button><select id="room" aria-label="เลือกห้อง"></select><button id="next" class="alt" type="button">ห้องถัดไป ▶</button><label class="rdl" title="วันที่ไปตรวจจริงของห้องนี้ ใช้พิมพ์ในใบแจ้งผลแทนวันที่กรอก">📅 วันที่ตรวจห้องนี้<input type="date" id="rdate"></label><button type="button" id="rdAll" class="link" title="ใช้วันที่นี้กับทุกห้องที่ยังไม่ได้ใส่">ใช้กับห้องที่ยังไม่ใส่</button><button id="view" class="alt" type="button"></button><span id="prog"></span></div>
+<div class="bar"><button id="back" class="alt" type="button">← กลับ</button><select id="room" aria-label="เลือกห้อง"></select><button id="next" class="alt" type="button">ห้องถัดไป ▶</button><label class="rdl" title="วันที่ไปตรวจจริงของห้องนี้ ใช้พิมพ์ในใบแจ้งผลแทนวันที่กรอก">📅 วันที่ตรวจห้องนี้<input type="date" id="rdate"></label><button type="button" id="rdAll" class="link" title="ใช้วันที่นี้กับทุกห้องที่ยังไม่ได้ใส่">ใช้กับห้องที่ยังไม่ใส่</button><button id="view" class="alt" type="button"></button><button id="invite2" type="button" class="alt">👥 ชวนเพื่อนช่วยกรอก</button><span id="prog"></span></div>
 <p class="hint" id="ehint"></p>
 <div id="hidBar" class="hidbar" hidden><span id="hidTx"></span><button type="button" id="hidAll">แสดงทุกคน</button></div>
 <div class="ewrap"><table class="entry"><thead><tr><th rowspan="2">ที่</th><th rowspan="2" class="sticky">ชื่อ-สกุล</th><th colspan="4">ฟันน้ำนม</th><th colspan="4">ฟันแท้</th><th>เหงือก</th><th>มี</th><th colspan="5">Tx. plan</th><th rowspan="2">สรุป</th><th rowspan="2">หมายเหตุ</th><th rowspan="2">ไม่มา</th></tr>
 <tr><th>ทั้งหมด</th><th>ผุ</th><th>อุด</th><th>ถอน</th><th>ทั้งหมด</th><th>ผุ</th><th>อุด</th><th>ถอน</th><th>อักเสบ</th><th>หินปูน</th><th>อุด<br>น้ำนม</th><th>ถอน<br>น้ำนม</th><th>อุด<br>แท้</th><th>ถอน<br>แท้</th><th>Sealant</th></tr></thead><tbody id="tb"></tbody></table></div>
 <div id="card" hidden></div>
-<div id="shbg" class="shbg" hidden></div>
-<div id="shp" class="shp" hidden role="dialog" aria-label="ส่งลิงก์ให้เพื่อน"><b>ส่งลิงก์ให้เพื่อนช่วยกรอก</b>
-<input type="text" id="shLink" readonly aria-label="ลิงก์">
-<div class="shb"><button type="button" id="shLine">ส่งทาง LINE</button><button type="button" id="shCopy">📋 คัดลอกลิงก์</button><button type="button" id="shMore" class="alt">แชร์อื่น ๆ</button><button type="button" id="shX" class="alt">ปิด</button></div>
-<p class="hint">หรือให้เพื่อนเปิดแอปกรอกผล แล้วกดชื่อโรงเรียนในรายการ "โรงเรียนที่กำลังตรวจอยู่"</p></div>
+
 <label class="chk"><input type="checkbox" id="todo"> แสดงเฉพาะคนที่ยังไม่กรอก</label>
 <div class="acts">
 <button id="invite" class="big" type="button">👥 ชวนเพื่อนช่วยกรอก</button>
@@ -345,6 +343,11 @@ button.link{background:none;border:0;padding:0;color:var(--acc);text-decoration:
 </div>
 <section id="repv" hidden></section>
 </section>
+<div id="shbg" class="shbg" hidden></div>
+<div id="shp" class="shp" hidden role="dialog" aria-label="ส่งลิงก์ให้เพื่อน"><b id="shTitle">ส่งลิงก์ให้เพื่อนช่วยกรอก</b>
+<input type="text" id="shLink" readonly aria-label="ลิงก์">
+<div class="shb"><button type="button" id="shLine">ส่งทาง LINE</button><button type="button" id="shCopy">📋 คัดลอกลิงก์</button><button type="button" id="shMore" class="alt">แชร์อื่น ๆ</button><button type="button" id="shX" class="alt">ปิด</button></div>
+<p class="hint">หรือให้เพื่อนเปิดแอปกรอกผล แล้วกดชื่อโรงเรียนในรายการ "โรงเรียนที่กำลังตรวจอยู่"</p></div>
 <div id="stfd" class="sigd" hidden role="dialog" aria-label="รายชื่อผู้ตรวจ"><div class="sigw stfw">
 <div class="top"><b>รายชื่อผู้ตรวจ (ใช้ร่วมกันทั้งเครือข่าย)</b><button type="button" id="stfX" class="alt">ปิด</button></div>
 <div id="stfList"></div>
@@ -370,7 +373,7 @@ button.link{background:none;border:0;padding:0;color:var(--acc);text-decoration:
 <div id="sigd" class="sigd" hidden role="dialog" aria-label="วาดลายเซ็น"><div class="sigw"><b>วาดลายเซ็นในกรอบ</b><canvas id="sigC" width="600" height="220"></canvas>
 <div class="shb"><button type="button" id="sigOk">บันทึกลายเซ็น</button><button type="button" id="sigClr" class="alt">ล้าง</button><button type="button" id="sigCancel" class="alt">ยกเลิก</button></div></div></div>
 <p id="off" class="hint"></p>
-<p class="hint" id="ver">แอปกรอกผลตรวจฟัน รุ่น 1.47 (23 พ.ย. 2569) · Tx. plan แยกอุด/ถอน ฟันน้ำนมกับฟันแท้</p>
+<p class="hint" id="ver">แอปกรอกผลตรวจฟัน รุ่น 1.48 (30 พ.ย. 2569) · Tx. plan แยกอุด/ถอน ฟันน้ำนมกับฟันแท้</p>
 </main>
 <script>
 const PRE=['เด็กหญิง','เด็กชาย','นางสาว','ด.ช.','ด.ญ.','น.ส.','ดช.','ดญ.','นส.','ด.ช','ด.ญ','นาย','นาง'];
@@ -1344,9 +1347,9 @@ let SES=LS.get('dentalSession',null),ET=LS.get('dentalEntryT',{}),Q=LS.get('dent
 const apiUrl=()=>($('api').value.trim()||API_DEFAULT);
 $('api').value=LS.get('dentalApi','');
 $('api').addEventListener('change',()=>LS.set('dentalApi',$('api').value.trim()));
-async function call(o){
+async function call(o,ms){
   const u=apiUrl();if(!u)throw new Error('ยังไม่ได้ตั้งค่าลิงก์ Apps Script (กด "ตั้งค่าการเชื่อมต่อ")');
-  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),25000);
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),ms||25000);
   try{
     const r=await fetch(u,{method:'POST',body:JSON.stringify(o),signal:ctl.signal,redirect:'follow'});
     const j=await r.json();if(!j.ok)throw new Error(j.error||'เซิร์ฟเวอร์ตอบผิดพลาด');return j;
@@ -1365,6 +1368,7 @@ const joinLink=()=>`${location.origin+location.pathname}#j=${SES.code}.${SES.pin
 function drawSync(){
   const b=$('sync'),n=Object.keys(Q).length;
   $('invite').textContent=SES?'👥 ส่งลิงก์ให้เพื่อน':'👥 เปิดให้คนอื่นช่วยกรอก';
+  $('invite2').textContent=SES?'📤 ส่งลิงก์ให้เพื่อน':'👥 เปิดให้คนอื่นช่วยกรอก';
   drawResume();
   $('delSes').hidden=!SES;
   if(!SES){b.hidden=true;return}
@@ -1464,8 +1468,10 @@ async function loadLive(){
       return `<div class="lvr"><button type="button" class="lv" data-i="${i}"><b>${esc(x.school||'ไม่ระบุโรงเรียน')}${mine?' <em>(คุณอยู่ในรอบนี้)</em>':''}</b>
 <span><i class="bd ${cls}">${lab}</i> กรอกแล้ว ${x.done}/${x.total} คน${act?' · แก้ล่าสุด '+dtTh(act)+' ('+ago(now-act)+')':''}</span>
 <span>เปิดรอบ ${new Date(x.created).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'})}${x.date?' · วันตรวจ '+esc(x.date):''}</span></button>
-<button type="button" class="lvDel" data-d="${i}" title="ลบรอบนี้" aria-label="ลบรอบ ${esc(x.school||'')}">🗑</button></div>`}).join('');
+<button type="button" class="lvSh" data-s="${i}" title="ส่งลิงก์ให้เพื่อนเข้ามาช่วยกรอกโรงเรียนนี้" aria-label="ส่งลิงก์ ${esc(x.school||'')}">📤<span class="tx"> ส่งลิงก์</span></button><button type="button" class="lvDel" data-d="${i}" title="ลบรอบนี้" aria-label="ลบรอบ ${esc(x.school||'')}">🗑</button></div>`}).join('');
     $('lvList').onclick=async e=>{
+      const sh=e.target.closest('.lvSh');
+      if(sh){const x=L[+sh.dataset.s];sharePanel(linkFor(x.code,x.pin),x.school||'');return}
       const d=e.target.closest('.lvDel');
       if(d){const x=L[+d.dataset.d];await removeSession(x.code,x.pin,x.school||x.code,x.done);return}
       const b=e.target.closest('.lv');if(!b)return;const x=L[+b.dataset.i];joinWith(x.code,x.pin)};
@@ -1493,18 +1499,25 @@ $('delSes').onclick=async()=>{
   if(await removeSession(SES.code,SES.pin,SES.school||SES.code,done))alert('ลบรอบตรวจแล้ว');
   b.disabled=false;
 };
-async function share(){
-  const t=`ช่วยกรอกผลตรวจฟัน ${SES.school||''}\nกดลิงก์ หรือเปิดแอปกรอกผลแล้วกดชื่อโรงเรียนนี้ได้เลย\n${joinLink()}`;
-  $('shLink').value=joinLink();$('shp').hidden=false;$('shbg').hidden=false;
+const linkFor=(code,pin)=>`${location.origin+location.pathname}#j=${code}.${pin}`;
+/* แผงส่งลิงก์ ใช้ได้ทั้งในหน้ากรอกผลและหน้าแรก (แอปที่ติดตั้งไม่มีแถบที่อยู่ให้คัดลอกลิงก์เอง) */
+function sharePanel(link,school,app){
+  const t=app?`แอปกรอกผลตรวจฟันนักเรียน\nเปิดแล้วกดชื่อโรงเรียนในรายการ "โรงเรียนที่กำลังตรวจอยู่" เพื่อช่วยกรอกได้เลย\n${link}`
+    :`ช่วยกรอกผลตรวจฟัน ${school||''}\nกดลิงก์ หรือเปิดแอปกรอกผลแล้วกดชื่อโรงเรียนนี้ได้เลย\n${link}`;
+  $('shTitle').textContent=app?'ส่งลิงก์แอปให้เพื่อน':'ส่งลิงก์ให้เพื่อนช่วยกรอก'+(school?' · '+school:'');
+  $('shLink').value=link;$('shp').hidden=false;$('shbg').hidden=false;
   $('shMore').hidden=!navigator.share;
   $('shCopy').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){$('shLink').select();try{ok=document.execCommand('copy')}catch(_){}}
-    $('shCopy').textContent=ok?'✓ คัดลอกแล้ว':'คัดลอกไม่ได้ ให้กดค้างที่ลิงก์';setTimeout(()=>{$('shCopy').textContent='📋 คัดลอกลิงก์'},2500)};
+    $('shCopy').textContent=ok?'✓ คัดลอกแล้ว ไปวางในแชตได้เลย':'คัดลอกไม่ได้ ให้กดค้างที่ลิงก์';setTimeout(()=>{$('shCopy').textContent='📋 คัดลอกลิงก์'},2500)};
   $('shLine').onclick=()=>{const mob=/Android|iPhone|iPad/i.test(navigator.userAgent);
-    window.open(mob?'https://line.me/R/share?text='+encodeURIComponent(t):'https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(joinLink())+'&text='+encodeURIComponent(t),'_blank','noopener')};
+    window.open(mob?'https://line.me/R/share?text='+encodeURIComponent(t):'https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(link)+'&text='+encodeURIComponent(t),'_blank','noopener')};
   $('shMore').onclick=async()=>{try{await navigator.share({title:'กรอกผลตรวจฟัน',text:t})}catch(e){}};
   $('shX').onclick=$('shbg').onclick=()=>{$('shp').hidden=true;$('shbg').hidden=true};
-  return;
+  $('shLink').onclick=()=>$('shLink').select();
 }
+function share(){sharePanel(joinLink(),SES.school||'')}
+$('invite2').onclick=()=>$('invite').click();
+$('appLink').onclick=()=>sharePanel(location.origin+location.pathname,'',true);
 $('invite').onclick=async()=>{
   if(SES){share();return}
   const rm=roomsMap(),roster=[];rm.forEach(([room,rows])=>rows.forEach(p=>roster.push({room,key:p.id,id:p.id,noid:!!p.noid,pre:p.pre,fn:p.fn,ln:p.ln})));
@@ -1512,12 +1525,12 @@ $('invite').onclick=async()=>{
   let school=$('school').value.trim();
   if(!school){school=(prompt('ชื่อโรงเรียน')||'').trim();if(!school)return;$('school').value=school}
   const pin=String(Math.floor(100000+Math.random()*900000)),b=$('invite');
-  b.disabled=true;b.textContent='กำลังเตรียมลิงก์…';
+  b.disabled=true;b.textContent='กำลังเตรียมลิงก์… (รายชื่อมากอาจใช้เวลาเกือบนาที)';$('invite2').textContent='กำลังเตรียมลิงก์…';
   try{
-    const c=await call({action:'create',pin,school,date:$('date').value.trim(),roster});
+    const c=await call({action:'create',pin,school,date:$('date').value.trim(),roster},90000);   // รายชื่อมากใช้เวลานาน
     SES={code:c.code,pin,school,date:$('date').value.trim(),since:0,at:Date.now(),keys:roster.map(p=>p.key)};
     roster.forEach(p=>{const v=E[p.key];if(handled(v)){const t=Date.now();ET[p.key]=t;Q[p.key]={key:p.key,room:p.room,name:(p.pre+' '+p.fn+' '+p.ln).trim(),v,t}}});
-    syncSave();drawSync();syncNow();share();
+    syncSave();drawSync();syncNow();share();loadLive();
   }catch(e){alert('สร้างลิงก์ไม่สำเร็จ: '+e.message)}
   finally{b.disabled=false;drawSync()}
 };
