@@ -373,7 +373,7 @@ button.link{background:none;border:0;padding:0;color:var(--acc);text-decoration:
 <div id="sigd" class="sigd" hidden role="dialog" aria-label="วาดลายเซ็น"><div class="sigw"><b>วาดลายเซ็นในกรอบ</b><canvas id="sigC" width="600" height="220"></canvas>
 <div class="shb"><button type="button" id="sigOk">บันทึกลายเซ็น</button><button type="button" id="sigClr" class="alt">ล้าง</button><button type="button" id="sigCancel" class="alt">ยกเลิก</button></div></div></div>
 <p id="off" class="hint"></p>
-<p class="hint" id="ver">แอปกรอกผลตรวจฟัน รุ่น 1.48 (30 พ.ย. 2569) · Tx. plan แยกอุด/ถอน ฟันน้ำนมกับฟันแท้</p>
+<p class="hint" id="ver">แอปกรอกผลตรวจฟัน รุ่น 1.49 (30 พ.ย. 2569) · Tx. plan แยกอุด/ถอน ฟันน้ำนมกับฟันแท้</p>
 </main>
 <script>
 const PRE=['เด็กหญิง','เด็กชาย','นางสาว','ด.ช.','ด.ญ.','น.ส.','ดช.','ดญ.','นส.','ด.ช','ด.ญ','นาย','นาง'];
@@ -916,7 +916,7 @@ const isDone=v=>!!v&&v[15]!=='1'&&v.slice(0,8).some(x=>x!=='');
 const NT=16,noteOf=v=>(v&&v[NT])||'',AB=15,isAbs=v=>!!v&&v[AB]==='1',handled=v=>isDone(v)||isAbs(v);
 /* เติม 0 ในช่องที่เว้นว่าง เมื่อเด็กคนนั้นกรอกผลแล้ว */
 function fillZero(v){if(!isDone(v))return false;let ch=false;for(let k=0;k<15;k++){if(v[k]===''||v[k]==null){v[k]='0';ch=true}}return ch}
-function normalizeRooms(list){(list||RM).forEach(([,rows])=>rows.forEach(p=>{const v=E[p.id];if(v){const w=v.slice();while(w.length<17)w.push('');if(fillZero(w))setVals(p.id,w)}}))}
+function normalizeRooms(list){let ch=0;(list||RM).forEach(([,rows])=>rows.forEach(p=>{const v=E[p.id];if(v){const w=v.slice();while(w.length<17)w.push('');if(fillZero(w)){E[p.id]=w;ch++}}}));if(ch)save()}   // เติม 0 ในเครื่องเท่านั้น ไม่ส่งขึ้น (กันผลเก่าในเครื่องทับผลใหม่ของเครื่องอื่น)
 function refresh(tr){
   const v=rowVals(tr),inp=tr.querySelectorAll('input[data-c]'),n=x=>+x||0;
   [[0,20],[4,32]].forEach(([a,mx])=>{inp[a].classList.toggle('bad',v[a]!==''&&(n(v[a])>mx||n(v[a+1])+n(v[a+2])+n(v[a+3])>n(v[a])))});
@@ -1435,7 +1435,14 @@ function startSession(ses,roster,results){
   S=[...rooms].map(([room,rows])=>({name:room,label:room,g:[],m:{id:-1,pre:-1,fn:-1,ln:-1,rm:-1,sq:-1,gr:-1,cd:-1,ids:[]},nc:0,sample:[],auto:false,saved:true,on:true,fixed:new Set(),rows}));
   $('school').value=ses.school||'';$('date').value=ses.date||'';$('by').value='room';
   if(results)applyRemote(results);
+  /* ผลที่กรอกไว้ในเครื่องนี้ก่อนเข้าร่วม (เช่น เปิดไฟล์รายชื่อกรอกเองไปก่อน) ส่งขึ้นให้เครื่องอื่นเห็นด้วย
+     เฉพาะที่กรอกใน 3 วันนี้ และใหม่กว่าที่มีบนเซิร์ฟเวอร์ */
+  const rt={};(results||[]).forEach(r=>{rt[r.key]=Math.max(rt[r.key]||0,r.t||0)});
+  let up=0;const cut=Date.now()-3*864e5;
+  roster.forEach(p=>{const k=p.key,v=E[k],t=ET[k]||TT[k]||0;
+    if(handled(v)&&t>=cut&&t>(rt[k]||0)){Q[k]={key:k,room:p.room,name:(p.pre+' '+p.fn+' '+p.ln).trim(),v,t};up++}});
   syncSave();render();openEntry();drawSync();setTimeout(()=>loadHist(true),800);
+  if(up){syncNow();setTimeout(()=>alert(`ส่งผลที่กรอกไว้ในเครื่องนี้ ${up} คน ขึ้นให้เครื่องอื่นเห็นด้วยแล้ว`),300)}
 }
 async function joinWith(code,pin){
   $('st').textContent='กำลังเข้าร่วมการกรอกร่วมกัน…';
