@@ -373,7 +373,7 @@ button.link{background:none;border:0;padding:0;color:var(--acc);text-decoration:
 <div id="sigd" class="sigd" hidden role="dialog" aria-label="วาดลายเซ็น"><div class="sigw"><b>วาดลายเซ็นในกรอบ</b><canvas id="sigC" width="600" height="220"></canvas>
 <div class="shb"><button type="button" id="sigOk">บันทึกลายเซ็น</button><button type="button" id="sigClr" class="alt">ล้าง</button><button type="button" id="sigCancel" class="alt">ยกเลิก</button></div></div></div>
 <p id="off" class="hint"></p>
-<p class="hint" id="ver">แอปกรอกผลตรวจฟัน รุ่น 1.50 (30 พ.ย. 2569) · Tx. plan แยกอุด/ถอน ฟันน้ำนมกับฟันแท้</p>
+<p class="hint" id="ver">แอปกรอกผลตรวจฟัน รุ่น 1.51 (1 ธ.ค. 2569) · Tx. plan แยกอุด/ถอน ฟันน้ำนมกับฟันแท้</p>
 </main>
 <script>
 const PRE=['เด็กหญิง','เด็กชาย','นางสาว','ด.ช.','ด.ญ.','น.ส.','ดช.','ดญ.','นส.','ด.ช','ด.ญ','นาย','นาง'];
@@ -1129,7 +1129,19 @@ function drawStaff(){
 }
 function drawFSig(){$('f_sigImg').hidden=!fSig;$('sigCut').hidden=!fSig;$('f_sigNone').hidden=!!fSig;if(fSig)$('f_sigImg').src=fSig}
 function formFor(x){fId=x?x.id:'';$('f_name').value=x?x.name:'';$('f_pos').value=x?x.pos:'';$('f_unit').value=x?x.unit:'';fSig=x?x.sig:'';$('stfTitle').textContent=x?'แก้ไข '+x.name:'เพิ่มผู้ตรวจ';drawFSig()}
-async function loadStaff(){try{const r=await call({action:'staff'});STAFF=r.staff||[];lsS('dentalStaff',STAFF)}catch(e){}fillEx();if(!$('stfd').hidden)drawStaff()}
+/* รายชื่อผู้ตรวจเก็บใน Google Sheet ร่วมกันทุกเครื่อง: ดึงใหม่ตอนเปิดแอป ทุก 1 นาที ตอนกลับมาที่หน้านี้ และตอนเปิดตั้งค่าใบแจ้งผล */
+let staffAt=0;
+async function loadStaff(){
+  if(!apiUrl()){fillEx();return}
+  staffAt=Date.now();
+  try{const r=await call({action:'staff'}),n=r.staff||[];
+    if(JSON.stringify(n)!==JSON.stringify(STAFF)){STAFF=n;lsS('dentalStaff',STAFF)}}catch(e){}
+  if(document.activeElement!==$('s_ex'))fillEx();      // กำลังเปิดรายการเลือกอยู่: ไม่สร้างใหม่ทับ
+  if(!$('stfd').hidden)drawStaff()}
+setInterval(()=>{if(!document.hidden&&Date.now()-staffAt>60e3)loadStaff()},20e3);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-staffAt>15e3)loadStaff()});
+$('slipset').addEventListener('toggle',()=>{if($('slipset').open&&Date.now()-staffAt>5e3)loadStaff()});
+$('s_ex').addEventListener('blur',()=>{const v=$('s_ex').value;fillEx();if(STAFF.some(x=>x.id===v))$('s_ex').value=v});
 $('stfOpen').onclick=()=>{drawStaff();formFor(null);$('stfd').hidden=false;loadStaff()};
 $('stfX').onclick=()=>{$('stfd').hidden=true};
 $('f_new').onclick=()=>formFor(null);
